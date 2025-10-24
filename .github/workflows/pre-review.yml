@@ -38,19 +38,23 @@ jobs:
       - name: Collect information
         run: |
           setEnv() { echo "$1=${!1}" >> $GITHUB_ENV; }
-
+      
           CONTRIBUTOR=${{ github.event.pull_request.user.login }}
           setEnv "CONTRIBUTOR"
-
+      
           BASE_REPO=${{ github.event.pull_request.base.repo.full_name }}
           setEnv "BASE_REPO"
-
+      
           HEAD_REF=${{ github.event.pull_request.head.ref }}
           setEnv "HEAD_REF"
-
+      
+          PR_NUMBER=${{ github.event.pull_request.number }}
+          setEnv "PR_NUMBER"
+          echo "PR_NUMBER: $PR_NUMBER"
+      
           MERGE_BASE=$(git merge-base origin/${{ github.event.pull_request.base.ref }} HEAD)
           setEnv "MERGE_BASE"
-
+      
           CHANGED_FILES=$(gh pr view $PR_NUMBER -R "$BASE_REPO" --json files -q '.files[].path' | paste -sd '\\n' -)
           echo "CHANGED_FILES<<EOF" >> $GITHUB_ENV
           printf '%s\n' "$CHANGED_FILES" >> $GITHUB_ENV
@@ -59,8 +63,8 @@ jobs:
 
       - name: Run "preReview" script
         run: |
-          REVIEW_MESSAGE=$(python pre_review.py "$CHANGED_FILES" "$CONTRIBUTOR")
           PR_NUMBER=${{ github.event.pull_request.number }}
+          REVIEW_MESSAGE=$(python pre_review.py "$CHANGED_FILES" "$CONTRIBUTOR")
           echo "REVIEW_MESSAGE<<EOF" >> $GITHUB_ENV
           echo "$REVIEW_MESSAGE" >> $GITHUB_ENV
           echo "EOF" >> $GITHUB_ENV
